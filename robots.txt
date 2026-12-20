@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bep-chay-binh-an.vercel.app/sitemap.xml

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quản trị · Bếp Chay Bình An</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2f7d1f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪷</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css?v=1">
+</head>
+<body>
+
+<div id="loginGate" class="gate">
+  <form id="loginForm" class="loginCard">
+    <div class="loginBrand">
+      <span>🪷</span>
+      <div>
+        <h1>Bếp Chay Bình An</h1>
+        <small>Cổng quản trị danh mục &amp; thống kê</small>
+      </div>
+    </div>
+    <label>
+      <span>Tên đăng nhập</span>
+      <input type="text" id="loginUser" autocomplete="username" required placeholder="Nhập tên đăng nhập">
+    </label>
+    <label>
+      <span>Mật khẩu</span>
+      <input type="password" id="loginPass" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+    </label>
+    <label class="remember">
+      <input type="checkbox" id="loginRemember" checked>
+      <span>Ghi nhớ đăng nhập trên trình duyệt này</span>
+    </label>
+    <p id="loginErr" class="err" hidden></p>
+    <button type="submit" class="btn primary full" id="loginBtn">Đăng nhập</button>
+    <a class="backHome" href="/">← Quay lại trang chủ Bếp Chay Bình An</a>
+  </form>
+</div>
+
+<div id="adminApp" hidden>
+  <header class="topbar">
+    <div class="wrap topbarIn">
+      <div class="brand">
+        <a href="/" class="logo" title="Xem trang chủ">
+          <span>🪷</span>
+          <div>
+            <b>Bếp Chay Bình An</b>
+            <small>Quản trị hệ thống</small>
+          </div>
+        </a>
+        <span id="storageBadge" class="badge" title="Chế độ lưu trữ dữ liệu">Đang kiểm tra...</span>
+      </div>
+      <div class="topActions">
+        <a class="btn ghost" href="/" target="_blank" rel="noopener">Xem website ↗</a>
+        <button class="btn ghost" id="btnExportJs">Tải du-lieu.js</button>
+        <button class="btn dangerGhost" id="btnLogout">Đăng xuất</button>
+      </div>
+    </div>
+    <nav class="wrap tabs" aria-label="Điều hướng quản trị">
+      <button class="tab on" data-tab="dashboard">📊 Dashboard Thống kê</button>
+      <button class="tab" data-tab="products">🛒 Quản lý Hàng hóa</button>
+      <button class="tab" data-tab="categories">🏷️ Danh mục Nhóm hàng</button>
+    </nav>
+  </header>
+
+  <main class="wrap main">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="panel on">
+      <div class="panelHead">
+        <div>
+          <h2>Dashboard thống kê truy cập &amp; click Shopee</h2>
+          <p class="muted">Theo dõi lượt xem trang và hiệu quả các link tiếp thị liên kết (Affiliate ID: <code>17304110502</code>).</p>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="rangeFilter">
+            <button class="segBtn" data-range="today">Hôm nay</button>
+            <button class="segBtn on" data-range="7d">7 ngày</button>
+            <button class="segBtn" data-range="30d">30 ngày</button>
+            <button class="segBtn" data-range="all">Tất cả</button>
+          </div>
+          <button class="btn ghost" id="btnRefreshStats">↻ Làm mới</button>
+          <button class="btn ghost" id="btnExportClicksCsv">⬇ CSV Click</button>
+          <button class="btn ghost" id="btnExportVisitsCsv">⬇ CSV Truy cập</button>
+          <button class="btn dangerGhost" id="btnClearStats">🗑 Xóa lịch sử</button>
+        </div>
+      </div>
+
+      <div class="kpiGrid">
+        <div class="kpiCard">
+          <span class="kpiLabel">Tổng lượt truy cập</span>
+          <b class="kpiVal" id="kpiVisits">0</b>
+          <span class="kpiSub" id="kpiVisitsSub">0 mobile · 0 desktop</span>
+        </div>
+        <div class="kpiCard">
+          <span class="kpiLabel">Tổng click link Shopee</span>
+          <b class="kpiVal green" id="kpiClicks">0</b>
+          <span class="kpiSub" id="kpiClicksSub">0 sản phẩm khác nhau</span>
+        </div>
+        <div class="kpiCard">
+          <span class="kpiLabel">Tỷ lệ click (CTR)</span>
+          <b class="kpiVal" id="kpiCtr">0%</b>
+          <span class="kpiSub">Click Shopee / Lượt truy cập</span>
+        </div>
+        <div class="kpiCard">
+          <span class="kpiLabel">Sản phẩm nổi bật nhất</span>
+          <b class="kpiVal sm" id="kpiTopItem">—</b>
+          <span class="kpiSub" id="kpiTopItemSub">Chưa có dữ liệu click</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h3>Biểu đồ theo ngày (14 ngày gần nhất)</h3>
+          <div class="legend">
+            <span><i class="dot visit"></i> Truy cập</span>
+            <span><i class="dot click"></i> Click Shopee</span>
+          </div>
+        </div>
+        <div id="dailyChart" class="chart"></div>
+      </div>
+
+      <div class="twoCol">
+        <div class="card">
+          <div class="cardHead">
+            <h3>Top 10 sản phẩm được click nhiều nhất</h3>
+          </div>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Mã</th><th>Sản phẩm</th><th>Lượt click</th></tr>
+              </thead>
+              <tbody id="topProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cardHead">
+            <h3>Top 10 trang được xem nhiều nhất</h3>
+          </div>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Đường dẫn</th><th>Lượt xem</th></tr>
+              </thead>
+              <tbody id="topPagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h3>Lịch sử click link Shopee</h3>
+          <input type="search" id="searchClicks" class="searchInput" placeholder="Tìm theo mã, tên sản phẩm, trang nguồn...">
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr><th>Thời gian</th><th>Mã</th><th>Sản phẩm</th><th>Nhóm</th><th>Trang nguồn</th><th>Thiết bị</th><th>Link</th></tr>
+            </thead>
+            <tbody id="clicksHistoryBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="clicksPager"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h3>Lịch sử truy cập website</h3>
+          <input type="search" id="searchVisits" class="searchInput" placeholder="Tìm theo đường dẫn, tiêu đề, nguồn...">
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr><th>Thời gian</th><th>Đường dẫn</th><th>Tiêu đề trang</th><th>Nguồn giới thiệu</th><th>Thiết bị</th></tr>
+            </thead>
+            <tbody id="visitsHistoryBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="visitsPager"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRODUCTS & TOOLS -->
+    <section id="tab-products" class="panel">
+      <div class="panelHead">
+        <div>
+          <h2>Quản lý danh mục hàng hóa</h2>
+          <p class="muted">Thêm, sửa, xóa sản phẩm và dụng cụ nấu chay. Mọi thay đổi tự động đồng bộ lên website.</p>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="catalogTypeToggle">
+            <button class="segBtn on" data-kind="sp">Sản phẩm (<span id="countSp">0</span>)</button>
+            <button class="segBtn" data-kind="dc">Dụng cụ (<span id="countDc">0</span>)</button>
+          </div>
+          <button class="btn primary" id="btnAddItem">+ Thêm mới</button>
+          <button class="btn dangerGhost" id="btnResetCatalog">↺ Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead wrapGap">
+          <input type="search" id="searchItems" class="searchInput" placeholder="Tìm theo mã (DC01, DG01...) hoặc tên sản phẩm...">
+          <select id="filterCat" class="selectInput">
+            <option value="">Tất cả nhóm hàng</option>
+          </select>
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr id="itemsHeadRow"></tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORIES -->
+    <section id="tab-categories" class="panel">
+      <div class="panelHead">
+        <div>
+          <h2>Danh mục nhóm hàng (<code>NHOM</code>)</h2>
+          <p class="muted">Quản lý các nhóm hiển thị trong Gian bếp chay.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="btnAddCat">+ Thêm nhóm mới</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr><th>ID nhóm</th><th>Tên hiển thị</th><th>Số sản phẩm</th><th>Thứ tự</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="catsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL ADD / EDIT ITEM -->
+<div id="itemModal" class="modalBackdrop" hidden>
+  <form id="itemForm" class="modalCard">
+    <div class="modalHead">
+      <h3 id="itemModalTitle">Thêm sản phẩm</h3>
+      <button type="button" class="iconBtn" data-close-modal="itemModal">✕</button>
+    </div>
+    <div class="modalBody">
+      <input type="hidden" id="itemKind">
+      <input type="hidden" id="itemOrigMa">
+      <div class="formGrid">
+        <label>
+          <span>Mã hàng *</span>
+          <input type="text" id="fMa" required placeholder="VD: DC11 hoặc DG21">
+        </label>
+        <label id="wrapNhom">
+          <span>Nhóm hàng *</span>
+          <select id="fNhom"></select>
+        </label>
+        <label id="wrapIcon" hidden>
+          <span>Biểu tượng (Emoji)</span>
+          <input type="text" id="fIcon" placeholder="VD: 🍳">
+        </label>
+      </div>
+      <label>
+        <span>Tên hiển thị *</span>
+        <input type="text" id="fTen" required placeholder="Tên sản phẩm hoặc dụng cụ">
+      </label>
+      <label id="wrapMo" hidden>
+        <span>Mô tả ngắn</span>
+        <input type="text" id="fMo" placeholder="Mô tả công dụng ngắn gọn">
+      </label>
+      <div class="formGrid">
+        <label>
+          <span>Giá tham khảo (VNĐ)</span>
+          <input type="number" id="fGia" min="0" step="100" placeholder="VD: 55000">
+        </label>
+        <label class="checkboxRow" id="wrapLanh">
+          <input type="checkbox" id="fLanh">
+          <span>Hàng lạnh (cần bảo quản mát/đông)</span>
+        </label>
+      </div>
+      <label id="wrapAnh">
+        <span>URL hình ảnh</span>
+        <input type="url" id="fAnh" placeholder="https://down-vn.img.susercontent.com/...">
+      </label>
+      <div id="imgPreviewBox" class="previewBox" hidden>
+        <img id="imgPreview" alt="Xem trước ảnh">
+      </div>
+      <label>
+        <span>Link Shopee (hoặc dán link gốc Shopee rồi bấm Gắn Affiliate)</span>
+        <div class="inputWithBtn">
+          <input type="url" id="fLink" placeholder="https://shopee.vn/... hoặc https://s.shopee.vn/an_redir?...">
+          <button type="button" class="btn ghost" id="btnMakeAff">⚡ Gắn ID 17304110502</button>
+        </div>
+      </label>
+    </div>
+    <div class="modalFoot">
+      <button type="button" class="btn ghost" data-close-modal="itemModal">Hủy</button>
+      <button type="submit" class="btn primary">Lưu thay đổi</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODAL ADD / EDIT CATEGORY -->
+<div id="catModal" class="modalBackdrop" hidden>
+  <form id="catForm" class="modalCard sm">
+    <div class="modalHead">
+      <h3 id="catModalTitle">Thêm nhóm hàng</h3>
+      <button type="button" class="iconBtn" data-close-modal="catModal">✕</button>
+    </div>
+    <div class="modalBody">
+      <input type="hidden" id="catOrigId">
+      <label>
+        <span>ID nhóm (viết liền không dấu) *</span>
+        <input type="text" id="cId" required pattern="[a-z0-9-]+" placeholder="VD: gia-vi">
+      </label>
+      <label>
+        <span>Tên nhóm hiển thị *</span>
+        <input type="text" id="cTen" required placeholder="VD: Gia vị chay">
+      </label>
+    </div>
+    <div class="modalFoot">
+      <button type="button" class="btn ghost" data-close-modal="catModal">Hủy</button>
+      <button type="submit" class="btn primary">Lưu nhóm</button>
+    </div>
+  </form>
+</div>
+
+<div id="tb" role="status"></div>
+<script src="/du-lieu.js?v=6"></script>
+<script src="/admin/admin.js?v=1"></script>
+</body>
+</html>
